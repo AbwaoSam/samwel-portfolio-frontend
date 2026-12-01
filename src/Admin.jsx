@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
+const key  = import.meta.env.VITE_ADMIN_SECRET_KEY;
+
 const Admin = () => {
   const [projects, setProjects] = useState([]);
   const [secretKey, setSecretKey] = useState('');
@@ -21,10 +23,11 @@ const Admin = () => {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    if (secretKey.trim() !== '') {
+    if (secretKey.trim() !== '' && (secretKey === key)) {
       setIsAuthenticated(true);
       setMessage('Logged in. Secret Key set.');
-    }
+    } else
+      alert(`Invalid secret Key!`);
   };
 
   const handleAddProject = async (e) => {
