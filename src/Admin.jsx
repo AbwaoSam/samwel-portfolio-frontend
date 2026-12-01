@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const key  = import.meta.env.VITE_ADMIN_SECRET_KEY;
 
 const Admin = () => {
   const [projects, setProjects] = useState([]);
@@ -21,13 +20,26 @@ const Admin = () => {
     }
   }, [isAuthenticated]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (secretKey.trim() !== '' && (secretKey === key)) {
-      setIsAuthenticated(true);
-      setMessage('Logged in. Secret Key set.');
-    } else
-      alert(`Invalid secret Key!`);
+    if (secretKey.trim() === '') return;
+
+    try {
+      const res = await fetch('https://samwel-portfolio-backend-api.onrender.com/api/verify-admin', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({secretKey}),
+      })
+
+      if (res.ok){
+        setIsAuthenticated(true);
+        setMessage('Logged in. Secret key set!');
+      } else {
+        alert('Invalid secret key');
+      } 
+    } catch (err) {
+      alert('Error connecting to server');
+    }
   };
 
   const handleAddProject = async (e) => {
